@@ -149,3 +149,19 @@ Before submitting:
 - Zed starts language servers with the worktree root as the working directory, so `silk lsp`
   resolves `silk.toml` and its `silk-version` pin without extra arguments.
 - A Zed worktree gets one server, unlike the VS Code extension which starts one per folder.
+
+## Troubleshooting
+
+Reinstalling a dev extension reloads it, and Zed **stops the extension's language server on
+reload without always restarting it**. Symptoms: `cmd`-click, hover, go-to-definition and
+diagnostics stop working, and `silk lsp` is not running (`pgrep -fl 'silk lsp'`).
+
+Fix: focus a `.silk` file, open the command palette and run **`editor: restart language
+server`** (or quit and reopen Zed). Zed's log (`~/Library/Logs/Zed/Zed.log`) should then show:
+
+```
+[lsp] starting language server process. binary path: "/Users/you/.silk/bin/silk" ... args: ["lsp"]
+```
+
+If it still does not start, make sure `silk` resolves without a shell (`which silk`) or set
+`lsp.silk.binary.path` explicitly — see Settings.
