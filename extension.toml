@@ -1,0 +1,18 @@
+id = "silk"
+name = "Silk"
+description = "Silk language support: syntax highlighting, outline, brackets, indentation and the Silk language server."
+version = "0.1.0"
+schema_version = 1
+authors = ["David Anyatonwu <davidanyatonwu@gmail.com>"]
+repository = "https://github.com/onyedikachi-david/zed-silk"
+
+# The grammar lives in the Silk tree-sitter repository. `rev` must be a full commit SHA;
+# bump it to a newer main commit whenever the grammar changes.
+[grammars.silk]
+repository = "https://github.com/silk-lang/tree-sitter-silk"
+rev = "f8254fc6e7c2f7deb58b15c39135404848ae42ba"
+
+# Runs `silk lsp` from the silk tool on PATH; see src/lib.rs.
+[language_servers.silk]
+name = "Silk"
+languages = ["Silk"]

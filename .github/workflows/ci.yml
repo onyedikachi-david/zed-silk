@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust with the wasm32-wasip2 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip2
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+
+      - name: Unit tests
+        run: cargo test --locked
+
+      - name: Build extension
+        run: cargo build --release --locked --target wasm32-wasip2
+
+      - name: Upload wasm artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zed-silk-wasm
+          path: target/wasm32-wasip2/release/zed_silk.wasm
+          if-no-files-found: error
+
+  grammar-pin:
+    name: Grammar pin freshness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare pinned grammar rev with upstream HEAD
+        run: |
+          set -eu
+          PINNED=$(sed -n 's/.*rev = "\([0-9a-f]\{40\}\)".*/\1/p' extension.toml | head -n 1)
+          if [ -z "$PINNED" ]; then
+            echo "::error file=extension.toml::could not find a 40-character grammar rev"
+            exit 1
+          fi
+          UPSTREAM=$(git ls-remote https://github.com/silk-lang/tree-sitter-silk HEAD | cut -f1)
+          echo "pinned:   $PINNED"
+          echo "upstream: $UPSTREAM"
+          if [ "$PINNED" != "$UPSTREAM" ]; then
+            echo "::warning file=extension.toml::grammar pin is behind silk-lang/tree-sitter-silk HEAD ($UPSTREAM)"
+          fi

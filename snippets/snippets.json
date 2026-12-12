@@ -1,0 +1,68 @@
+{
+  "Silk": {
+    "Effect function": {
+      "prefix": "efn",
+      "body": [
+        "pub effect fn ${1:name}(${2:arguments}) -> ${3:()}",
+        "  ! ${4:Error} {",
+        "    $0",
+        "}"
+      ],
+      "description": "Effect function with a return type and an error row"
+    },
+    "Effect main": {
+      "prefix": "fmain",
+      "body": [
+        "pub effect fn main() -> ${1:()}",
+        "  ! ${2:Error} {",
+        "    $0",
+        "}"
+      ],
+      "description": "Program entry point as an effect"
+    },
+    "Service": {
+      "prefix": "svc",
+      "body": [
+        "pub service ${1:Name} {",
+        "  effect fn ${2:operation}(self: &mut Self) -> ${3:()}",
+        "}"
+      ],
+      "description": "A service: a capability without a provider"
+    },
+    "Impl for": {
+      "prefix": "impl",
+      "body": [
+        "impl ${1:Service} for ${2:Provider} {",
+        "  effect fn ${3:operation}(self: &mut Self) -> ${4:()} {",
+        "    $0",
+        "  }",
+        "}"
+      ],
+      "description": "Implement a service for a provider type"
+    },
+    "Provide at the edge": {
+      "prefix": "provide",
+      "body": [
+        "run ${1:program}()",
+        "  |> Effect.provideMut<${2:Service}>(&mut ${3:provider})"
+      ],
+      "description": "Run an effect and provide one of its needs"
+    },
+    "Import": {
+      "prefix": "use",
+      "body": [
+        "import silk.${1:core}.${2:module} { ${3:Name} }"
+      ],
+      "description": "Import names from a module"
+    },
+    "Struct": {
+      "prefix": "struct",
+      "body": [
+        "pub struct ${1:Name} {",
+        "  pub ${2:field}: ${3:u32},",
+        "}"
+      ],
+      "description": "Public struct with one field"
+    }
+  }
+}
